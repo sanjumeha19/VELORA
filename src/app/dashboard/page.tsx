@@ -735,40 +735,48 @@ export default function DashboardPage() {
               {
                 label: 'ATS Checker',
                 icon: Target,
-                color: 'text-[#D3968C]'
+                color: 'text-[#D3968C]',
+               path: '/ats-checker'
               },
               {
                 label: 'Cover Letter Builder',
                 icon: FileText,
-                color: 'text-[#105666]'
+                color: 'text-[#105666]',
+                path:'/cover-letter'
               },
               {
                 label: 'Skill Gap Analysis',
                 icon: Briefcase,
-                color: 'text-[#105666]'
+                color: 'text-[#105666]',
+                path:'/skill-gap'
               },
                {
                 label: 'Portfolio Builder',
                 icon: FileText,
-                color: 'text-[#105666]'
+                color: 'text-[#105666]',
+                path:'/portfolio'
               },
               {
                 label: 'Interview Prep',
                 icon: Mic,
-                color: 'text-[#839958]'
+                color: 'text-[#839958]',
+                path:'/interview-prep'
               },
           
               {
                 label: 'My Documents',
                 icon: Folder,
-                color: 'text-[#105666]'
+                color: 'text-[#105666]',
+                path:'/document'
               },
               {
                 label: 'Settings',
                 icon: Settings,
                 color: darkMode
                   ? 'text-white/90'
-                  : 'text-[#0A3323]'
+                  : 'text-[#0A3323]',
+                  path:'/setting'
+
               }
             ].map((item, idx) => (
               <button

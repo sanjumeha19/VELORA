@@ -20,7 +20,6 @@ type Profile = {
 const experienceOptions = [
   "Student",
   "Fresher",
-  "0–1 year",
   "1–3 years",
   "3–5 years",
   "5+ years",

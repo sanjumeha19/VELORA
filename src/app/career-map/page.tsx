@@ -360,186 +360,127 @@ function getMap(interest?: string) {
 }
 
 
-function Difficulty({ value }: { value: string }) {
-  const count = value.toLowerCase().includes('advanced')
+function DepthMeter({ value }: { value: string }) {
+  const active = value.toLowerCase().includes('advanced')
     ? 5
     : value.toLowerCase().includes('intermediate')
       ? 3
       : 2;
-
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-[8px] font-black uppercase tracking-[0.16em] text-[#465566]/65">
-        Depth
-      </span>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-[8px] font-black uppercase tracking-[0.16em] text-[#556273]">Depth</span>
       <div className="flex gap-1">
-        {Array.from({ length: 5 }).map((_, index) => (
-          <span
-            key={index}
-            className={`h-1.5 w-5 rounded-full ${index < count ? 'bg-[#E36B62]' : 'bg-[#506579]/15'}`}
-          />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <span key={i} className={`h-1.5 w-5 rounded-full ${i < active ? 'bg-[#DF6B61]' : 'bg-[#758697]/20'}`} />
         ))}
       </div>
-      <span className="text-[9px] font-bold text-[#4B5967]/80">{value}</span>
+      <span className="text-[9px] font-bold text-[#4E5A67]">{value}</span>
     </div>
   );
 }
 
-const stagePalette = [
-  {
-    node: '#E16A5E',
-    card: 'from-[#FFE0D4] via-[#F7C7BF] to-[#F1AAA8]',
-    border: '#F0A7A0',
-    title: '#743844',
-    chip: '#FFF0E5',
-  },
-  {
-    node: '#2F89A4',
-    card: 'from-[#D9F4F6] via-[#B9E4EF] to-[#96D2DF]',
-    border: '#7CC7D7',
-    title: '#204E63',
-    chip: '#ECFBFD',
-  },
-  {
-    node: '#5B9A69',
-    card: 'from-[#E5F3C9] via-[#C8E39F] to-[#ABD181]',
-    border: '#99C670',
-    title: '#315A3D',
-    chip: '#F1F8E2',
-  },
-  {
-    node: '#7B68BD',
-    card: 'from-[#EEE6FA] via-[#D7C9F1] to-[#C0AFE6]',
-    border: '#B39CDD',
-    title: '#433A69',
-    chip: '#F7F2FF',
-  },
-  {
-    node: '#D55B83',
-    card: 'from-[#FDE0E9] via-[#F5BECF] to-[#E88FAB]',
-    border: '#E58CAA',
-    title: '#663348',
-    chip: '#FFF0F5',
-  },
+const stageVisuals = [
+  { card: 'from-[#FFE1D6] via-[#FFC4B5] to-[#F39C8E]', title: '#713847', node: '#E56C5A', accent: '#F5C85C' },
+  { card: 'from-[#DFF5FA] via-[#B6E7EE] to-[#87C8D9]', title: '#214D68', node: '#469DB9', accent: '#EF8B63' },
+  { card: 'from-[#E8F5D6] via-[#C8E6AA] to-[#8FC57E]', title: '#315640', node: '#6DA55E', accent: '#E5B45B' },
+  { card: 'from-[#EFE6FB] via-[#D4C6F0] to-[#B09DDA]', title: '#443A70', node: '#7762B5', accent: '#EF8D73' },
+  { card: 'from-[#FFDDE8] via-[#F1B6C9] to-[#D97EA8]', title: '#643149', node: '#D85A86', accent: '#F2C45F' },
 ];
 
-function StageCard({
-  stage,
-  index,
-  selected,
-  onSelect,
-}: {
-  stage: Stage;
-  index: number;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const palette = stagePalette[index];
+const stageWhy = (index: number) => [
+  'This stage gives you the vocabulary and mental models that make the rest of the field easier to understand.',
+  'This is where the foundational ideas start connecting into the main workflows you will repeatedly see in real work.',
+  'The focus shifts from isolated topics to relationships, trade-offs and applying concepts to realistic problems.',
+  'Complexity becomes the main theme: architecture, scale, constraints, reliability and higher-level decisions matter more here.',
+  'The common path opens into several directions. Understanding the differences helps you choose depth intentionally.',
+][index];
 
+const stageMeaning = (index: number) => [
+  'Recognise the building blocks and explain how they fit together.',
+  'Understand the normal flow of work and how the core concepts connect.',
+  'Reason about real scenarios instead of treating each topic as a separate checklist item.',
+  'Understand why advanced work needs different approaches and trade-offs.',
+  'Compare specialization paths and understand what kind of work each one represents.',
+][index];
+
+function StageCard({ stage, index, selected, onSelect }: { stage: Stage; index: number; selected: boolean; onSelect: () => void }) {
+  const visual = stageVisuals[index] || stageVisuals[0];
   return (
-    <article
-      className={`relative w-full transition-all duration-500 ${selected ? 'z-20 scale-[1.02] -translate-y-1' : 'hover:-translate-y-1'}`}
-    >
-      <button type="button" onClick={onSelect} className="w-full text-left">
-        <div
-          className={`relative overflow-hidden rounded-[26px] border bg-gradient-to-br ${palette.card} p-4.5 shadow-[0_16px_35px_rgba(52,56,73,.13)] transition-all duration-500 ${selected ? 'ring-2 ring-white shadow-[0_22px_48px_rgba(52,56,73,.2)]' : ''}`}
-          style={{ borderColor: palette.border }}
-        >
-          <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-white/35 bg-white/20" />
-          <div className="pointer-events-none absolute bottom-0 left-0 h-20 w-28 rounded-full bg-white/10 blur-2xl" />
+    <div className={`relative ${index % 2 === 0 ? 'md:mr-auto md:w-[76%] md:pr-9' : 'md:ml-auto md:w-[76%] md:pl-9'}`}>
+      <div className={`absolute top-1/2 z-30 hidden h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border-[6px] border-[#F8E8B5] text-[11px] font-black text-white shadow-[0_9px_26px_rgba(45,49,62,.22)] md:flex ${index % 2 === 0 ? '-right-[31px]' : '-left-[31px]'} ${selected ? 'career-map-active-node' : ''}`} style={{ backgroundColor: visual.node }}>
+        {stage.number}
+      </div>
 
-          <div className="relative flex items-start gap-3">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[10px] font-black text-white shadow-sm"
-              style={{ background: palette.node }}
-            >
-              {stage.number}
-            </div>
+      <button type="button" onClick={onSelect} className="group block w-full text-left">
+        <article className={`relative overflow-hidden rounded-[34px] border border-white/65 bg-gradient-to-br ${visual.card} p-6 shadow-[0_18px_42px_rgba(55,54,72,.15)] transition-all duration-500 ${selected ? 'scale-[1.012] -translate-y-1 ring-2 ring-white shadow-[0_26px_60px_rgba(55,54,72,.22)]' : 'hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(55,54,72,.19)]'}`}>
+          <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full border border-white/45 bg-white/18" />
+          <div className="pointer-events-none absolute -bottom-10 left-10 h-24 w-44 rounded-full bg-white/12 blur-2xl" />
 
-            <div className="min-w-0 flex-1">
+          <div className="relative grid gap-6 xl:grid-cols-[minmax(0,1.18fr)_250px]">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="rounded-full border px-2 py-1 text-[7px] font-black uppercase tracking-[0.16em]"
-                  style={{ borderColor: `${palette.border}80`, background: palette.chip, color: palette.title }}
-                >
-                  Stage {stage.number}
-                </span>
-                {selected && (
-                  <span className="rounded-full bg-[#FFF1BD] px-2 py-1 text-[7px] font-black text-[#654347]">
-                    You are here
-                  </span>
-                )}
+                <span className="rounded-full border border-white/55 bg-white/25 px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.15em] text-[#4A5665]">Stage {stage.number}</span>
+                {selected && <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF1B9] px-2.5 py-1 text-[8px] font-black text-[#5A3D47]"><Sparkles className="h-3 w-3" /> You&apos;re here</span>}
               </div>
 
-              <h3 className="mt-1.5 font-serif text-[22px] font-bold leading-tight" style={{ color: palette.title }}>
-                {stage.title}
-              </h3>
+              <h3 className="mt-3 font-serif text-[30px] font-bold leading-none" style={{ color: visual.title }}>{stage.title}</h3>
+              <p className="mt-2.5 max-w-2xl text-[12px] font-semibold leading-6 text-[#324454]/90">{stage.description}</p>
 
-              <p className="mt-1.5 text-[10.5px] font-semibold leading-5 text-[#314354]/78">
-                {stage.description}
-              </p>
+              <div className="mt-4 rounded-[20px] border border-white/55 bg-white/27 p-3.5">
+                <p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#6B5561]">Why this stage matters</p>
+                <p className="mt-1.5 text-[10.5px] font-semibold leading-5 text-[#38495A]/90">{stageWhy(index)}</p>
+              </div>
             </div>
 
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/35 bg-white/18 text-[#3B4A5B]/65">
-              {selected ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </span>
+            <div className="rounded-[24px] border border-white/55 bg-white/26 p-4">
+              <p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#6B5561]">At this point</p>
+              <p className="mt-2 text-[10.5px] font-bold leading-5 text-[#38495A]/90">{stageMeaning(index)}</p>
+              <div className="mt-5 border-t border-white/45 pt-4"><DepthMeter value={stage.difficulty} /></div>
+            </div>
           </div>
 
-          <div className="relative mt-3 flex flex-wrap gap-1.5 pl-14">
-            {stage.concepts.slice(0, 6).map((concept, conceptIndex) => (
-              <span
-                key={concept}
-                className={`rounded-full border px-2 py-1 text-[8px] font-bold ${
-                  conceptIndex % 3 === 0
-                    ? 'border-[#C98F58]/20 bg-[#FFF0D1]/60 text-[#5D4A3C]'
-                    : conceptIndex % 3 === 1
-                      ? 'border-[#5DA5AD]/20 bg-[#E7FAF7]/65 text-[#315961]'
-                      : 'border-[#D27B9A]/20 bg-[#FFE8EF]/62 text-[#673C4D]'
-                }`}
-              >
-                {concept}
-              </span>
-            ))}
+          <div className="relative mt-5 border-t border-white/45 pt-4">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#6B5561]">Key concepts</p>
+              <span className="text-[8px] font-bold text-[#5C6873]/70">{stage.concepts.length} concepts</span>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {stage.concepts.map((concept, i) => (
+                <div key={concept} className="flex min-w-0 items-center gap-2 rounded-2xl border border-white/45 bg-white/25 px-3 py-2.5">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i % 3 === 0 ? 'bg-[#D85A87]' : i % 3 === 1 ? 'bg-[#3E99B0]' : 'bg-[#E3A34E]'}`} />
+                  <span className="truncate text-[10px] font-bold text-[#314452]">{concept}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="relative mt-3 pl-14">
-            <Difficulty value={stage.difficulty} />
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <span className="text-[8px] font-black uppercase tracking-[0.15em] text-[#506270]/70">Open checkpoint details</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/50 bg-white/28 text-[#465765] transition group-hover:translate-x-0.5">{selected ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</span>
           </div>
-        </div>
+        </article>
       </button>
-    </article>
+    </div>
   );
 }
 
 function BranchCard({ branch }: { branch: Branch }) {
   return (
-    <div className="rounded-[20px] border border-white/12 bg-white/7 p-3.5 shadow-sm">
-      <div className="flex items-start gap-2.5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF8A65]/16 text-[#FFC1A7]">
-          <Route className="h-4 w-4" />
-        </div>
+    <div className="rounded-[22px] border border-white/10 bg-gradient-to-br from-[#354B6A] via-[#5C4B7D] to-[#2C626B] p-4 text-white shadow-[0_10px_30px_rgba(24,31,54,.2)]">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFD16B]/14 text-[#FFD990]"><Route className="h-4 w-4" /></div>
         <div className="min-w-0">
-          <h4 className="text-[12px] font-black text-white">{branch.name}</h4>
-          <p className="mt-1 text-[9.5px] font-medium leading-4.5 text-white/66">{branch.description}</p>
+          <h4 className="text-[13px] font-black">{branch.name}</h4>
+          <p className="mt-1 text-[10px] font-medium leading-5 text-white/70">{branch.description}</p>
         </div>
       </div>
-
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {branch.concepts.map((concept) => (
-          <span key={concept} className="rounded-full bg-white/8 px-2 py-1 text-[8px] font-bold text-white/72">
-            {concept}
-          </span>
-        ))}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {branch.concepts.map((concept) => <span key={concept} className="rounded-full border border-white/10 bg-white/8 px-2 py-1 text-[8.5px] font-bold text-white/80">{concept}</span>)}
       </div>
-
-      <div className="mt-2.5 border-t border-white/8 pt-2.5">
-        <p className="text-[7px] font-black uppercase tracking-[0.15em] text-[#FFD16B]/82">Possible directions</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {branch.directions.map((direction) => (
-            <span key={direction} className="rounded-full bg-[#FF8A65] px-2 py-1 text-[8px] font-black text-[#4C2D39]">
-              {direction}
-            </span>
-          ))}
+      <div className="mt-3 border-t border-white/10 pt-3">
+        <p className="text-[8px] font-black uppercase tracking-[0.14em] text-[#FFD16B]">Possible directions</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {branch.directions.map((direction) => <span key={direction} className="rounded-full bg-[#FF8A65] px-2.5 py-1.5 text-[8.5px] font-black text-[#4A2E3B]">{direction}</span>)}
         </div>
       </div>
     </div>
@@ -556,9 +497,7 @@ export default function CareerMapPage() {
     try {
       const saved = localStorage.getItem('veloraProfile');
       if (saved) setProfile(JSON.parse(saved) as Profile);
-    } catch {
-      setProfile({});
-    }
+    } catch { setProfile({}); }
   }, []);
 
   const interest = profile.careerInterest?.trim() || profile.specialization?.trim() || '';
@@ -567,335 +506,164 @@ export default function CareerMapPage() {
   const next = careerMap.stages[selected + 1];
 
   return (
-    <main className={darkMode ? 'min-h-screen bg-[#14253A] text-white' : 'min-h-screen bg-[#EED79F] text-[#263449]'}>
+    <main className={`h-screen overflow-hidden font-sans ${darkMode ? 'bg-[#17233B] text-white' : 'bg-[#EFD8A4] text-[#283242]'}`}>
       <style jsx global>{`
-        @keyframes drawJourneyFinal {
-          from { stroke-dashoffset: 2300; }
-          to { stroke-dashoffset: 0; }
-        }
-        @keyframes floatFinal {
-          0%,100% { transform: translateY(0); }
-          50% { transform: translateY(-5px); }
-        }
-        @keyframes pulseFinal {
-          0%,100% { box-shadow: 0 0 0 0 rgba(225,106,94,0); }
-          50% { box-shadow: 0 0 0 9px rgba(225,106,94,.16); }
-        }
-        .career-final-route { stroke-dasharray: 15 19; animation: drawJourneyFinal 9s ease-out both; }
-        .career-final-float { animation: floatFinal 5s ease-in-out infinite; }
-        .career-final-pulse { animation: pulseFinal 3s ease-in-out infinite; }
+        @keyframes routeDrawFinal { from { stroke-dashoffset: 2500; } to { stroke-dashoffset: 0; } }
+        @keyframes floatFinal { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes pulseFinal { 0%,100% { box-shadow: 0 0 0 0 rgba(229,108,90,0); } 50% { box-shadow: 0 0 0 11px rgba(229,108,90,.15); } }
+        .career-route-final { stroke-dasharray: 16 18; animation: routeDrawFinal 9s ease-out both; }
+        .career-float-final { animation: floatFinal 5s ease-in-out infinite; }
+        .career-map-active-node { animation: pulseFinal 2.8s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .career-route-final,.career-float-final,.career-map-active-node { animation:none !important; } }
       `}</style>
 
-      <div className="mx-auto flex min-h-screen max-w-[1700px]">
-        {/* Sidebar with real Velora logo */}
-        <aside className="hidden w-[232px] shrink-0 flex-col bg-[#103F34] px-4 py-5 text-white lg:flex">
-          <div className="flex items-center gap-3 px-2 pb-7">
-            <img src="/logo.png" alt="Velora" className="h-11 w-11 rounded-xl object-contain" />
+      <div className={`mx-auto flex h-full max-w-[1700px] flex-col overflow-hidden ${darkMode ? 'bg-[#17233B]' : 'bg-[#E2E7D7]'}`}>
+        {/* HEADER — no sidebar, no repeated domain */}
+        <header className={`relative z-40 flex h-[56px] shrink-0 items-center justify-between border-b px-4 sm:px-6 ${darkMode ? 'border-white/10 bg-[#1E2D48]' : 'border-white/15 bg-[#1F5055]'}`}>
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => router.push('/dashboard')} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/8 text-white transition hover:bg-white/14" aria-label="Back to dashboard"><ArrowLeft className="h-4 w-4" /></button>
+            <img src="/logo.png" alt="Velora" className="h-8 w-8 shrink-0 object-contain" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white">Career Map</p>
+              <p className="truncate text-[9px] font-semibold text-white/60">Explore the field • understand the depth • choose your direction</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full border border-white/10 bg-white/7 px-3 py-1.5 text-[8px] font-black uppercase tracking-[0.13em] text-white/70 lg:block">Velora Career Journey</span>
+            <button type="button" onClick={toggleTheme} className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/12 bg-white/8 text-white transition hover:bg-white/14" aria-label="Toggle theme">{darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+          </div>
+        </header>
+
+        {/* HERO */}
+        <section
+            className={`relative shrink-0 overflow-hidden border-b ${
+              darkMode
+                ? "border-white/10 bg-gradient-to-r from-[#223A57] via-[#3D436F] to-[#69416D]"
+                : "border-[#A493C2]/25 bg-gradient-to-r from-[#CFC4E6] via-[#DDD4EE] to-[#C2CDE3]"
+            }`}
+          >
+          <div className="pointer-events-none absolute -left-20 top-2 h-44 w-72 rounded-[50%] bg-[#8EA4D0]/20" />
+          <div className="pointer-events-none absolute left-[38%] top-[-70px] h-44 w-96 rounded-[50%] bg-[#B5A5D6]/18" />
+          <div className="pointer-events-none absolute right-[-30px] top-[-20px] h-48 w-72 rounded-[50%] bg-[#D9A5C2]/20" />
+
+          <div className="relative grid gap-4 px-4 py-5 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,1fr)_390px] xl:items-center">
             <div>
-              <div className="font-serif text-[21px] font-bold tracking-wide">Velora</div>
-              <div className="text-[7px] font-black tracking-[0.2em] text-[#F2B19F]">AI CAREER COMPANION</div>
+              <div className="min-w-0">
+<p
+  className={`text-[9px] font-black uppercase tracking-[0.2em] ${
+    darkMode ? "text-[#FFB7A0]" : "text-[#3A3345]"
+  }`}
+>
+  Your career journey
+</p>
+<h1
+  className={`mt-1 max-w-4xl font-serif text-[38px] font-bold leading-[1.02] sm:text-[48px] ${
+    darkMode ? "text-white" : "text-[#17141C]"
+  }`}
+>
+  {careerMap.title}
+</h1>
+<p
+  className={`mt-2 max-w-4xl text-[13px] font-semibold leading-6 sm:text-[12px] ${
+    darkMode ? "text-white/76" : "text-[#403B48]"
+  }`}
+>
+  {careerMap.overview}
+</p>
             </div>
-          </div>
-
-          <nav className="flex-1 space-y-1.5">
-            {[
-              ['Dashboard', '/dashboard'],
-              ['Resume Builder', '/resume-builder'],
-              ['ATS Checker', '/ats-checker'],
-              ['Skill Gap', '/skill-gap'],
-              ['Interview Prep', '/interview-prep'],
-              ['Portfolio Builder', '/portfolio-builder'],
-              ['Cover Letter', '/cover-letter'],
-              ['My Documents', '/documents'],
-              ['Settings', '/settings'],
-            ].map(([label, path], index) => (
-              <button
-                type="button"
-                key={label}
-                onClick={() => router.push(path)}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[11px] font-semibold text-white/78 transition hover:bg-white/8 hover:text-white"
-              >
-                <span className={`h-2 w-2 rounded-full ${index % 3 === 0 ? 'bg-[#FF8A65]' : index % 3 === 1 ? 'bg-[#75C9D0]' : 'bg-[#F6CF69]'}`} />
-                {label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="rounded-[22px] border border-white/10 bg-white/6 p-4">
-            <div className="flex items-center gap-2">
-              <Compass className="h-5 w-5 text-[#F6CF69]" />
-              <span className="text-[9px] font-black uppercase tracking-[0.14em] text-[#F6CF69]">Career journey</span>
-            </div>
-            <p className="mt-2 text-[10px] font-medium leading-5 text-white/62">
-              See the field as connected stages, then explore the directions that interest you.
-            </p>
-          </div>
-        </aside>
-
-        <div className="min-w-0 flex-1">
-          {/* Top bar */}
-          <header className={`sticky top-0 z-50 flex items-center justify-between border-b px-4 py-3 backdrop-blur-md sm:px-6 ${darkMode ? 'border-white/10 bg-[#172840]/94' : 'border-[#6B5460]/10 bg-[#F6E5B6]/94'}`}>
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => router.push('/dashboard')}
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border ${darkMode ? 'border-white/10 bg-white/7 text-white' : 'border-[#6C5360]/10 bg-white/60 text-[#3D3D4C]'}`}
-                aria-label="Back to dashboard"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-              <div>
-                <p className="text-[8px] font-black uppercase tracking-[0.2em] text-[#B65769] dark:text-[#FFB5A0]">Career Map</p>
-                <p className="text-[10px] font-bold text-[#5D5661]/75 dark:text-white/52">Explore the journey • choose your depth</p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {[
+                  ['Foundation','#E56C5A',0],['Core','#469DB9',1],['Intermediate','#6DA55E',2],['Advanced','#7762B5',3],['Specialization','#D85A86',4],
+                ].map(([label,color,index]) => (
+                  <button key={label as string} type="button" onClick={() => setSelected(index as number)} className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[8px] font-black ${darkMode ? 'border-white/10 bg-white/7 text-white/75' : 'border-[#8B7AA6]/20 bg-white/58 text-[#4A4058]'}`}>
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: color as string }} />{label as string}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="hidden items-center gap-2 rounded-2xl border border-[#6C5360]/10 bg-white/45 px-3 py-2 md:flex dark:border-white/10 dark:bg-white/6">
-                <Route className="h-4 w-4 text-[#D85A85]" />
-                <span className="text-[8px] font-black uppercase tracking-[0.12em] text-[#4E4650] dark:text-white/72">Foundation → Core → Intermediate → Advanced → Specialization</span>
+            <div className="career-float-final rounded-[24px] border border-white/20 bg-gradient-to-br from-[#174552] via-[#2D6C76] to-[#6F4D7D] p-4 text-white shadow-[0_18px_50px_rgba(35,48,65,.25)]">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFD16B]/14 text-[#FFD16B]"><Compass className="h-5 w-5" /></div>
+                <div><p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#FFB7A0]">Selected career</p><p className="mt-0.5 text-[15px] font-black">{interest || careerMap.title}</p></div>
               </div>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className={`flex h-10 w-10 items-center justify-center rounded-2xl border ${darkMode ? 'border-white/10 bg-white/7 text-white' : 'border-[#6C5360]/10 bg-white/60 text-[#3D3D4C]'}`}
-                aria-label="Toggle theme"
-              >
-                {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
+              <p className="mt-3 text-[10px] font-semibold leading-5 text-white/68">A visual map of the common foundations, increasing depth, and directions available when you specialise.</p>
             </div>
-          </header>
+          </div>
+          
+        </section>
 
-          {/* Hero */}
-          <section className={`relative overflow-hidden px-4 pb-5 pt-7 sm:px-6 lg:px-8 ${darkMode ? 'bg-[#203753]' : 'bg-gradient-to-br from-[#F7E2A8] via-[#F4CF91] to-[#C8D68F]'}`}>
-            <div className="pointer-events-none absolute -left-16 top-10 h-48 w-72 rounded-[50%] bg-[#93BC73]/28" />
-            <div className="pointer-events-none absolute right-[-30px] top-0 h-52 w-80 rounded-[50%] bg-[#EA988D]/25" />
-            <div className="pointer-events-none absolute left-[39%] top-[-70px] h-48 w-96 rounded-[50%] bg-[#74C5D2]/22" />
+        {/* TWO INDEPENDENT SCROLL AREAS */}
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-4 pb-4 pt-4 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+          {/* LEFT MAP — scrolls without moving inspector */}
+          <section className={`min-h-0 overflow-y-auto overscroll-contain overflow-x-hidden rounded-[34px] border ${darkMode ? 'border-white/10 bg-[#2A4558]' : 'border-white/35 bg-[#7FA86E]'}`}>
+            <div className="relative min-h-[2100px] overflow-hidden">
+              <div className={`absolute inset-0 ${darkMode ? 'bg-gradient-to-b from-[#2F5667] via-[#4D766E] to-[#315B58]' : 'bg-gradient-to-b from-[#B3C978] via-[#89B66C] to-[#4E8169]'}`} />
+              <div className="absolute -left-28 top-16 h-72 w-[680px] rotate-[-7deg] rounded-[50%] bg-[#DCE092]/62" />
+              <div className="absolute right-[-100px] top-56 h-80 w-[700px] rotate-[8deg] rounded-[50%] bg-[#598669]/70" />
+              <div className="absolute left-[16%] top-[28%] h-80 w-[760px] rotate-[3deg] rounded-[50%] bg-[#9CC576]/56" />
+              <div className="absolute -left-28 top-[50%] h-96 w-[720px] rotate-[-10deg] rounded-[50%] bg-[#648F66]/62" />
+              <div className="absolute right-[-90px] top-[67%] h-96 w-[730px] rotate-[9deg] rounded-[50%] bg-[#6D996B]/62" />
+              <div className="absolute left-[20%] bottom-[3%] h-80 w-[820px] rounded-[50%] bg-[#4E7F69]/76" />
 
-            <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-end">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#6D5260]/10 bg-white/55 px-3 py-1.5 text-[8px] font-black uppercase tracking-[0.16em] text-[#554553] dark:border-white/10 dark:bg-white/7 dark:text-white/75">
-                  <Sparkles className="h-3.5 w-3.5 text-[#E16A4C]" /> Discover the route
-                </div>
+              <svg className="pointer-events-none absolute left-0 top-[6%] h-[73%] w-full" viewBox="0 0 1200 1300" preserveAspectRatio="none"><path d="M1090 0 C850 140 1120 295 900 430 C700 560 1010 705 755 865 C565 980 810 1125 515 1300 L1200 1300 L1200 0 Z" fill="#39A9C1" opacity=".75"/><path d="M1110 18 C880 155 1135 307 920 445 C730 575 1025 720 785 875 C605 990 840 1140 545 1288" fill="none" stroke="#C7EEF1" strokeWidth="24" strokeLinecap="round" opacity=".62"/></svg>
 
-                <div className="mt-3 flex items-start gap-4">
-                  <div className="flex h-[62px] w-[62px] shrink-0 items-center justify-center rounded-[20px] bg-[#103F34] shadow-[0_14px_32px_rgba(16,63,52,.22)]">
-                    <img src="/logo.png" alt="" className="h-[48px] w-[48px] object-contain" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[9px] font-black uppercase tracking-[0.18em] text-[#A54E60] dark:text-[#FFB8A3]">
-                      {profile.name ? `${profile.name}'s journey` : 'Your journey'}
-                    </p>
-                    <h1 className="mt-1 font-serif text-[36px] font-bold leading-[1.02] text-[#243146] dark:text-white sm:text-[46px]">
-                      {careerMap.title}
-                    </h1>
-                    <p className="mt-2 max-w-3xl text-[14px] font-semibold leading-6 text-[#5A5864] dark:text-white/67">
-                      Build the foundations. Understand the depth. Choose where you want to go deeper.
-                    </p>
-                  </div>
-                </div>
+              <div className="pointer-events-none absolute left-[5%] top-[12%] text-[#4C745D]/70"><Trees className="h-20 w-20" strokeWidth={1.05} /></div>
+              <div className="pointer-events-none absolute right-[7%] top-[23%] text-[#F2ECCE]/75"><Flower2 className="h-16 w-16" strokeWidth={1.05} /></div>
+              <div className="pointer-events-none absolute left-[6%] top-[53%] text-[#E6D5AA]/62"><MountainIcon /></div>
+              <div className="pointer-events-none absolute right-[8%] bottom-[18%] text-[#C6E9E3]/78"><Waves className="h-16 w-16" strokeWidth={1.05} /></div>
 
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {[
-                    ['Foundation', '#E16A4C'],
-                    ['Core', '#4A9EB8'],
-                    ['Intermediate', '#5B9A66'],
-                    ['Advanced', '#7B68BD'],
-                    ['Specialization', '#D55B83'],
-                  ].map(([label, color]) => (
-                    <span key={label} className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-white/48 px-3 py-1.5 text-[9px] font-black text-[#404855] dark:border-white/10 dark:bg-white/7 dark:text-white/75">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
-                      {label}
-                    </span>
+              <svg className="pointer-events-none absolute left-1/2 top-12 h-[1940px] w-[440px] -translate-x-1/2" viewBox="0 0 440 1940" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M220 0 C55 135 385 255 220 395 C40 545 390 685 220 830 C48 970 385 1115 220 1260 C55 1405 355 1540 220 1940" fill="none" stroke="#F8E7B4" strokeWidth="84" strokeLinecap="round" opacity=".97" />
+                <path className="career-route-final" d="M220 0 C55 135 385 255 220 395 C40 545 390 685 220 830 C48 970 385 1115 220 1260 C55 1405 355 1540 220 1940" fill="none" stroke="#D85A85" strokeWidth="7" strokeLinecap="round" opacity=".94" />
+                <path d="M220 0 C55 135 385 255 220 395 C40 545 390 685 220 830 C48 970 385 1115 220 1260 C55 1405 355 1540 220 1940" fill="none" stroke="#68C8C9" strokeWidth="3" strokeLinecap="round" strokeDasharray="3 23" opacity=".95" />
+              </svg>
+
+              <div className="relative z-10 px-4 pb-12 pt-8 sm:px-7">
+                <div className="mb-14 flex justify-center"><div className="career-map-active-node rounded-full border border-white/20 bg-[#263E60]/90 px-5 py-2.5 shadow-xl backdrop-blur-sm"><div className="flex items-center gap-2"><Compass className="h-4 w-4 text-[#FFD16B]" /><span className="text-[9px] font-black uppercase tracking-[0.18em] text-white">Start here</span></div></div></div>
+
+                <div className="mx-auto mb-16 max-w-[690px] rounded-[28px] border border-white/20 bg-[#24475D]/72 p-5 shadow-xl backdrop-blur-sm"><p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#FFD16B]">How to read this journey</p><p className="mt-2 text-[11px] font-semibold leading-5 text-white/77">Each landmark explains the purpose of the stage, the concepts inside it, and how the work changes as you go deeper. Select one to inspect its details on the right.</p></div>
+
+                <div className="space-y-20 md:space-y-28">
+                  {careerMap.stages.map((stage,index) => (
+                    <div key={`${stage.number}-${stage.title}`} className="relative">
+                      <StageCard stage={stage} index={index} selected={selected === index} onSelect={() => setSelected(index)} />
+                    </div>
                   ))}
                 </div>
-              </div>
 
-              <div className="career-final-float rounded-[28px] border border-white/18 bg-gradient-to-br from-[#173E59] via-[#2F6D79] to-[#74527D] p-5 text-white shadow-[0_20px_55px_rgba(35,48,65,.24)]">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFD16B]/14 text-[#FFD16B]">
-                    <Compass className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#FFB8A3]">Career lens</p>
-                    <p className="mt-0.5 text-[15px] font-black">{interest || 'Choose a career interest'}</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-[10px] font-semibold leading-5 text-white/68">
-                  A connected view of the field — what comes first, what gets deeper and where the journey can branch.
-                </p>
+                <div className="mt-16 flex justify-center"><div className="rounded-full border border-white/20 bg-[#263E60]/80 px-5 py-2.5 shadow-xl backdrop-blur-sm"><span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#FFE7B5]">Explore the direction that feels right for you</span></div></div>
               </div>
             </div>
           </section>
 
-          {/* Scenic map + details */}
-          <div className="grid items-start gap-5 px-4 pb-10 pt-5 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <section className="relative overflow-hidden rounded-[36px] border border-white/25 bg-[#759B69] shadow-[0_24px_78px_rgba(35,43,56,.18)]">
-              <div className="relative min-h-[2050px] overflow-hidden">
-                {/* Terrain */}
-                <div className="absolute inset-0 bg-gradient-to-b from-[#A9C575] via-[#84AF6C] to-[#4D8067]" />
-                <div className="absolute -left-20 top-24 h-72 w-[640px] rotate-[-8deg] rounded-[50%] bg-[#D9DC8C]/70" />
-                <div className="absolute right-[-100px] top-48 h-80 w-[640px] rotate-[9deg] rounded-[50%] bg-[#568168]/70" />
-                <div className="absolute left-[18%] top-[29%] h-80 w-[760px] rotate-[3deg] rounded-[50%] bg-[#9BC474]/54" />
-                <div className="absolute -left-24 top-[49%] h-96 w-[700px] rotate-[-10deg] rounded-[50%] bg-[#638F66]/62" />
-                <div className="absolute right-[-100px] top-[66%] h-[420px] w-[700px] rotate-[9deg] rounded-[50%] bg-[#6B956C]/62" />
-                <div className="absolute left-[18%] bottom-[2%] h-80 w-[800px] rounded-[50%] bg-[#4D7E68]/76" />
-
-                {/* River */}
-                <svg className="pointer-events-none absolute left-0 top-[8%] h-[72%] w-full" viewBox="0 0 1200 1300" preserveAspectRatio="none">
-                  <path d="M1090 0 C850 150 1110 300 900 430 C695 565 1005 705 760 860 C575 975 805 1120 520 1300 L1200 1300 L1200 0 Z" fill="#3CAAC3" opacity=".76" />
-                  <path d="M1110 20 C880 165 1125 310 925 445 C735 580 1025 720 785 875 C610 990 825 1130 550 1287" fill="none" stroke="#C6EEF2" strokeWidth="24" strokeLinecap="round" opacity=".63" />
-                </svg>
-
-                {/* Decorative terrain */}
-                <div className="pointer-events-none absolute left-[5%] top-[13%] text-[#456F5B]/70"><Trees className="h-16 w-16" strokeWidth={1.05} /></div>
-                <div className="pointer-events-none absolute right-[7%] top-[28%] text-[#F4EDCE]/75"><Flower2 className="h-14 w-14" strokeWidth={1.05} /></div>
-                <div className="pointer-events-none absolute left-[7%] top-[56%] text-[#E5D4AA]/58"><MountainIcon /></div>
-                <div className="pointer-events-none absolute right-[8%] bottom-[18%] text-[#C5E7E1]/74"><Waves className="h-16 w-16" strokeWidth={1.05} /></div>
-
-                {/* Winding route */}
-                <svg className="pointer-events-none absolute left-1/2 top-16 h-[1900px] w-[430px] -translate-x-1/2" viewBox="0 0 430 1900" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M215 0 C55 130 380 245 215 390 C45 535 390 675 215 820 C50 965 380 1110 215 1250 C55 1390 350 1530 215 1900" fill="none" stroke="#F7E9BA" strokeWidth="82" strokeLinecap="round" opacity=".97" />
-                  <path className="career-final-route" d="M215 0 C55 130 380 245 215 390 C45 535 390 675 215 820 C50 965 380 1110 215 1250 C55 1390 350 1530 215 1900" fill="none" stroke="#D85A85" strokeWidth="7" strokeLinecap="round" opacity=".92" />
-                  <path d="M215 0 C55 130 380 245 215 390 C45 535 390 675 215 820 C50 965 380 1110 215 1250 C55 1390 350 1530 215 1900" fill="none" stroke="#68C6C6" strokeWidth="3" strokeLinecap="round" strokeDasharray="3 23" opacity=".95" />
-                </svg>
-
-                <div className="relative z-10 px-4 pb-12 pt-8 sm:px-7">
-                  <div className="mb-12 flex justify-center">
-                    <div className="career-final-pulse rounded-full border border-white/22 bg-[#263F60]/88 px-5 py-2.5 shadow-xl backdrop-blur-sm">
-                      <div className="flex items-center gap-2">
-                        <Compass className="h-4 w-4 text-[#FFD16B]" />
-                        <span className="text-[9px] font-black uppercase tracking-[0.18em] text-white">Start here</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mx-auto mb-14 max-w-[630px] rounded-[26px] border border-white/20 bg-[#24465D]/72 p-4.5 text-white shadow-[0_12px_32px_rgba(35,42,60,.15)] backdrop-blur-sm">
-                    <p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#FFD16B]">How to read your map</p>
-                    <p className="mt-1.5 text-[10px] font-semibold leading-5 text-white/74">
-                      Follow the shared journey first. The final stage opens into different specialization directions rather than one fixed destination.
-                    </p>
-                  </div>
-
-                  <div className="space-y-20 md:space-y-32">
-                    {careerMap.stages.map((stage, index) => (
-                      <div key={`${stage.number}-${stage.title}`} className="relative">
-                        {/* route marker */}
-                        <div className={`absolute left-1/2 top-8 z-30 hidden -translate-x-1/2 md:block ${selected === index ? 'career-final-pulse' : ''}`}>
-                          <div className="flex h-11 w-11 items-center justify-center rounded-full border-[5px] border-[#F7E9BA] shadow-[0_8px_24px_rgba(30,44,58,.25)]" style={{ background: stagePalette[index].node }}>
-                            <span className="text-[9px] font-black text-white">{stage.number}</span>
-                          </div>
-                        </div>
-
-                        <div className={index % 2 === 0 ? 'md:pr-[51%]' : 'md:pl-[51%]'}>
-                          <StageCard stage={stage} index={index} selected={selected === index} onSelect={() => setSelected(index)} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-16 flex justify-center">
-                    <div className="rounded-full border border-white/20 bg-[#263F60]/78 px-5 py-2.5 shadow-xl backdrop-blur-sm">
-                      <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#FFE8B8]">Explore a direction that feels right for you</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Inspector */}
-            <aside className="xl:sticky xl:top-[88px]">
-              <div className="overflow-hidden rounded-[34px] border border-white/10 bg-gradient-to-b from-[#193F51] via-[#3D416E] to-[#5E416B] text-white shadow-[0_24px_70px_rgba(25,34,55,.29)]">
-                <div className="border-b border-white/10 px-5 py-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-[8px] font-black uppercase tracking-[0.17em] text-[#FFB69D]">Selected checkpoint</p>
-                      <h2 className="mt-1 font-serif text-[28px] font-bold leading-tight">{current.number} · {current.title}</h2>
-                    </div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFD16B]/12 text-[#FFD16B]"><MapPinned className="h-5 w-5" /></div>
-                  </div>
-                  <p className="mt-3 text-[10.5px] font-semibold leading-5 text-white/70">{current.description}</p>
-                </div>
-
-                <div className="space-y-5 p-5">
-                  <div className="rounded-[23px] border border-[#FFD16B]/15 bg-[#FFD16B]/8 p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF8A65]/18 text-[#FFC2A9]"><Sparkles className="h-4 w-4" /></div>
-                      <div>
-                        <p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#FFD16B]">Why this matters</p>
-                        <p className="mt-1.5 text-[10px] font-semibold leading-5 text-white/70">This checkpoint gives you the conceptual base needed before the field becomes more specialized and complex.</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Difficulty value={current.difficulty} />
-
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <p className="text-[9px] font-black uppercase tracking-[0.15em] text-white/48">Learn / Understand</p>
-                      <span className="text-[8px] font-bold text-white/35">{current.concepts.length} concepts</span>
-                    </div>
-                    <div className="grid gap-2">
-                      {current.concepts.map((concept, index) => (
-                        <div key={concept} className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/7 px-3 py-2.5">
-                          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[8px] font-black ${index % 3 === 0 ? 'bg-[#2F8C82] text-white' : index % 3 === 1 ? 'bg-[#D85A85] text-white' : 'bg-[#FFB15C] text-[#4D2D3C]'}`}>{String(index + 1).padStart(2, '0')}</span>
-                          <span className="text-[10px] font-bold text-white/84">{concept}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="rounded-[23px] border border-white/9 bg-white/6 p-4">
-                    <p className="text-[8px] font-black uppercase tracking-[0.15em] text-[#FFB69D]">Before going deeper</p>
-                    <p className="mt-1.5 text-[10px] font-medium leading-5 text-white/65">Use the map to understand how the ideas connect. It is a career-navigation view, not a course sequence.</p>
-                  </div>
-
-                  {current.branches && (
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-[9px] font-black uppercase tracking-[0.15em] text-white/48">Specialization branches</p>
-                        <span className="text-[8px] font-bold text-white/35">{current.branches.length} directions</span>
-                      </div>
-                      <div className="mt-3 grid gap-2.5">
-                        {current.branches.map((branch) => <BranchCard key={branch.name} branch={branch} />)}
-                      </div>
-                    </div>
-                  )}
-
-                  {next && (
-                    <button
-                      type="button"
-                      onClick={() => setSelected((value) => Math.min(careerMap.stages.length - 1, value + 1))}
-                      className="flex w-full items-center justify-between rounded-[23px] bg-gradient-to-r from-[#E16A4C] via-[#D85A85] to-[#7762B4] px-4 py-3.5 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
-                    >
-                      <span>
-                        <span className="block text-[8px] font-black uppercase tracking-[0.14em] text-white/64">Next on the map</span>
-                        <span className="mt-0.5 block text-[11px] font-black">{next.number} · {next.title}</span>
-                      </span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  )}
-
-                  {!next && (
-                    <div className="rounded-[23px] border border-[#FFD16B]/15 bg-[#FFD16B]/8 p-4">
-                      <p className="text-[8px] font-black uppercase tracking-[0.15em] text-[#FFD16B]">Your next decision</p>
-                      <p className="mt-1.5 text-[10px] font-semibold leading-5 text-white/68">Compare the branches above and explore the kind of work you would like to go deeper into.</p>
-                    </div>
-                  )}
-                </div>
+          {/* RIGHT INSPECTOR — scrolls independently */}
+          <aside className="min-h-0 overflow-y-auto overscroll-contain pr-1">
+            <div className="overflow-hidden rounded-[34px] border border-white/10 bg-gradient-to-b from-[#193F51] via-[#3D416E] to-[#5E416B] text-white shadow-[0_24px_70px_rgba(25,34,55,.28)]">
+              <div className="border-b border-white/10 px-5 py-5">
+                <div className="flex items-start justify-between gap-3"><div><p className="text-[8px] font-black uppercase tracking-[0.17em] text-[#FFB69D]">Selected checkpoint</p><h2 className="mt-1 font-serif text-[29px] font-bold leading-tight">{current.number} · {current.title}</h2></div><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFD16B]/12 text-[#FFD16B]"><MapPinned className="h-5 w-5" /></div></div>
+                <p className="mt-3 text-[10.5px] font-semibold leading-5 text-white/72">{current.description}</p>
               </div>
 
-              <div className="mt-4 rounded-[26px] border border-[#687080]/12 bg-[#FFF2CD]/92 p-4 text-[#485362] shadow-[0_12px_35px_rgba(42,43,64,.11)]">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#103F34] text-[#FFD16B]"><BriefcaseBusiness className="h-4 w-4" /></div>
-                  <div>
-                    <p className="text-[9px] font-black uppercase tracking-[0.14em] text-[#7E5262]">Career map principle</p>
-                    <p className="mt-1 text-[10px] font-medium leading-5 text-[#586473]">The map focuses on stable concepts and career depth. Changing tools and industry trends can be layered in later.</p>
-                  </div>
-                </div>
+              <div className="space-y-5 p-5">
+                <div className="rounded-[24px] border border-[#FFD16B]/15 bg-[#FFD16B]/8 p-4"><p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#FFD16B]">Why this stage matters</p><p className="mt-1.5 text-[10.5px] font-semibold leading-5 text-white/72">{stageWhy(selected)}</p></div>
+                <div className="rounded-[24px] border border-white/10 bg-white/6 p-4"><p className="text-[8px] font-black uppercase tracking-[0.16em] text-[#FFB69D]">What changes here</p><p className="mt-1.5 text-[10px] font-semibold leading-5 text-white/68">{stageMeaning(selected)}</p></div>
+                <DepthMeter value={current.difficulty} />
+
+                <div><div className="mb-2 flex items-center justify-between"><p className="text-[9px] font-black uppercase tracking-[0.15em] text-white/48">Learn / Understand</p><span className="text-[8px] font-bold text-white/35">{current.concepts.length} concepts</span></div><div className="grid gap-2">{current.concepts.map((concept,index)=><div key={concept} className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/7 px-3 py-2.5"><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[8px] font-black ${index % 3 === 0 ? 'bg-[#2F8C82] text-white' : index % 3 === 1 ? 'bg-[#D85A85] text-white' : 'bg-[#FFB15C] text-[#4D2D3C]'}`}>{String(index+1).padStart(2,'0')}</span><span className="text-[10px] font-bold text-white/85">{concept}</span></div>)}</div></div>
+
+                <div className="rounded-[24px] border border-white/10 bg-white/6 p-4"><p className="text-[8px] font-black uppercase tracking-[0.15em] text-[#FFB69D]">Before going deeper</p><p className="mt-1.5 text-[10px] font-medium leading-5 text-white/66">Use the map to understand the relationship between concepts. It is a career-navigation view, not a course platform or a completion checklist.</p></div>
+
+                {current.branches && <div><div className="flex items-center justify-between"><p className="text-[9px] font-black uppercase tracking-[0.15em] text-white/48">Specialization branches</p><span className="text-[8px] font-bold text-white/35">{current.branches.length} directions</span></div><div className="mt-3 grid gap-2.5">{current.branches.map(branch=><BranchCard key={branch.name} branch={branch}/>)}</div></div>}
+
+                {next && <button type="button" onClick={()=>setSelected(v=>Math.min(careerMap.stages.length-1,v+1))} className="flex w-full items-center justify-between rounded-[23px] bg-gradient-to-r from-[#E56A4C] via-[#D85A85] to-[#7764B8] px-4 py-3.5 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"><span><span className="block text-[8px] font-black uppercase tracking-[0.14em] text-white/64">Next on the map</span><span className="mt-0.5 block text-[11px] font-black">{next.number} · {next.title}</span></span><ArrowRight className="h-4 w-4"/></button>}
+
+                {!next && <div className="rounded-[23px] border border-[#FFD16B]/15 bg-[#FFD16B]/8 p-4"><p className="text-[8px] font-black uppercase tracking-[0.15em] text-[#FFD16B]">The common path ends here</p><p className="mt-1.5 text-[10px] font-semibold leading-5 text-white/68">Compare the specialization branches above. Each branch represents a different kind of work within the same field.</p></div>}
               </div>
-            </aside>
-          </div>
+            </div>
+
+            <div className={`mt-4 rounded-[26px] border p-4 ${darkMode ? 'border-white/10 bg-[#1A2943]' : 'border-[#6B5360]/12 bg-[#FFF1CD]'}`}><div className="flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#103F34] text-[#FFD16B]"><BriefcaseBusiness className="h-4 w-4"/></div><div><p className={`text-[9px] font-black uppercase tracking-[0.14em] ${darkMode ? 'text-[#FFB69D]' : 'text-[#7E5262]'}`}>Career map principle</p><p className={`mt-1 text-[10px] font-medium leading-5 ${darkMode ? 'text-white/60' : 'text-[#596575]'}`}>Stable concepts define the route. Current tools and industry changes can be added later without changing the structure.</p></div></div></div>
+          </aside>
         </div>
       </div>
     </main>
@@ -903,11 +671,5 @@ export default function CareerMapPage() {
 }
 
 function MountainIcon() {
-  return (
-    <svg viewBox="0 0 80 60" className="h-16 w-16" fill="none">
-      <path d="M5 52L28 17L39 33L54 8L75 52Z" fill="currentColor" opacity=".42" />
-      <path d="M28 17L39 33L34 27L54 8L61 25" stroke="currentColor" strokeWidth="1.5" opacity=".7" />
-      <path d="M5 52H75" stroke="currentColor" strokeWidth="2" opacity=".5" />
-    </svg>
-  );
+  return <svg viewBox="0 0 80 60" className="h-16 w-16" fill="none"><path d="M5 52L28 17L39 33L54 8L75 52Z" fill="currentColor" opacity=".42"/><path d="M28 17L39 33L34 27L54 8L61 25" stroke="currentColor" strokeWidth="1.5" opacity=".7"/><path d="M5 52H75" stroke="currentColor" strokeWidth="2" opacity=".5"/></svg>;
 }
