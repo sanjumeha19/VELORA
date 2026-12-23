@@ -1080,6 +1080,104 @@ const createDocxBlob = (resume: ResumeDraft) => {
   return new Blob([all.buffer as ArrayBuffer], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 };
 
+const parseATSImprovedResume = (text: string, base: ResumeDraft): ResumeDraft => {
+  const lines = text.replace(/\r/g, '').split('\n').map(line => line.trim()).filter(Boolean);
+  const cleanLine = (line: string) => line
+    .replace(/^#{1,6}\s*/, '')
+    .replace(/^\*\*(.*?)\*\*$/, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const aliases: Record<string, string> = {
+    summary: 'summary', objective: 'summary', profile: 'summary', 'professional summary': 'summary', 'career objective': 'summary',
+    education: 'education', academics: 'education', academic: 'education', 'educational qualifications': 'education',
+    experience: 'experience', 'work experience': 'experience', employment: 'experience', internship: 'experience', internships: 'experience',
+    projects: 'projects', 'academic projects': 'projects', 'personal projects': 'projects',
+    skills: 'skills', 'technical skills': 'skills', 'core skills': 'skills', 'technical expertise': 'skills',
+    certifications: 'certifications', certificates: 'certifications', courses: 'certifications',
+    achievements: 'achievements', awards: 'achievements', 'leadership and activities': 'achievements', activities: 'achievements',
+  };
+  const sections: Record<string, string[]> = {};
+  let current = 'header';
+  sections.header = [];
+  for (const raw of lines) {
+    const line = cleanLine(raw);
+    const heading = line.replace(/[:|]$/, '').toLowerCase();
+    const section = aliases[heading];
+    if (section) { current = section; sections[current] ||= []; continue; }
+    sections[current] ||= [];
+    sections[current].push(line);
+  }
+  const header = sections.header || [];
+  const fullText = lines.join('\n');
+  const email = fullText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] || base.email;
+  const phone = fullText.match(/(?:\+?\d[\d\s().-]{7,}\d)/)?.[0]?.trim() || base.phone;
+  const urlFor = (kind: 'linkedin' | 'github' | 'portfolio') => {
+    const match = fullText.match(new RegExp(`(?:https?:\\/\\/)?(?:www\\.)?${kind}\\.com\\/[^\\s|,]+`, 'i'));
+    return match ? (/^https?:\/\//i.test(match[0]) ? match[0] : `https://${match[0]}`) : base[kind];
+  };
+  const contactLines = header.filter(line => /@|\+?\d[\d\s().-]{7,}\d|linkedin|github|portfolio|https?:\/\//i.test(line));
+  const nameLine = header.find(line => !contactLines.includes(line) && !/^(resume|curriculum vitae|cv)$/i.test(line) && !/^(software|ui\/ux|frontend|full.?stack|student|fresher|developer)/i.test(line));
+  const nameCandidate = nameLine?.split(/\s+[|•]\s+/)[0]?.trim() || nameLine;
+  const locationCandidate = header.find(line => /\b(chennai|coimbatore|bangalore|bengaluru|hyderabad|india|tamil nadu)\b/i.test(line) && !contactLines.includes(line));
+  const summaryLines = (sections.summary || []).filter(line => !/^(summary|objective)$/i.test(line));
+  const stripBullet = (line: string) => line.replace(/^[-•*▪◦]\s*/, '').trim();
+  const grouped = (key: string) => {
+    const result: string[][] = [];
+    for (const raw of sections[key] || []) {
+      const line = stripBullet(raw);
+      if (!line) continue;
+      const isBullet = /^[•*▪◦-]\s*/.test(raw) || /^(responsibilities|description|technologies|tech stack)\s*:/i.test(line);
+      if (isBullet && result.length) result[result.length - 1].push(line.replace(/^(responsibilities|description)\s*:\s*/i, ''));
+      else result.push([line]);
+    }
+    return result;
+  };
+  const splitHeader = (line: string) => line.split(/\s+(?:\||•| at | @ |,\s+(?=[A-Z]))\s*/i).map(v => v.trim()).filter(Boolean);
+  const parseExperience = (): ExperienceItem[] => grouped('experience').map((entry, index) => {
+    const head = entry[0];
+    const parts = splitHeader(head);
+    const date = head.match(/\b(?:19|20)\d{2}\s*(?:[-–—]|to)\s*(?:present|current|(?:19|20)\d{2})\b/i)?.[0] || '';
+    const role = (parts[0] || head).replace(/\s*\((?:19|20)\d{2}[^)]*\)\s*$/, '').trim();
+    const company = parts.length > 1 ? parts[1].replace(date, '').trim() : '';
+    return { id: Date.now() + index + Math.random(), role, company, duration: date, points: entry.slice(1).map(stripBullet).filter(Boolean).length ? entry.slice(1).map(stripBullet).filter(Boolean) : [''] };
+  });
+  const parseEducation = (): EducationItem[] => grouped('education').map((entry, index) => {
+    const head = entry[0];
+    const year = head.match(/\b(?:19|20)\d{2}(?:\s*[-–—]\s*(?:19|20)\d{2})?\b/)?.[0] || '';
+    const score = head.match(/\b(?:CGPA|GPA|percentage|score)\s*[:=-]?\s*[\d.]+\s*%?/i)?.[0] || '';
+    const parts = splitHeader(head.replace(year, '').replace(score, ''));
+    return { id: Date.now() + index + Math.random(), degree: parts[0] || head, institution: parts[1] || '', year, score, };
+  });
+  const parseProjects = (): ProjectItem[] => grouped('projects').map((entry, index) => {
+    const head = entry[0];
+    const techMatch = head.match(/\(([^)]+)\)|\[([^\]]+)\]/);
+    const name = head.replace(/\s*[([][^)\]]+[)\]]\s*$/, '').trim();
+    const points = entry.slice(1).map(stripBullet).filter(Boolean);
+    return { id: Date.now() + index + Math.random(), name, tech: techMatch?.[1] || techMatch?.[2] || '', description: points.join(' '), points: points.length ? points : [''], impact: '' };
+  });
+  const parseCerts = () => grouped('certifications').map((entry, index) => ({ id: Date.now() + index + Math.random(), name: entry[0], issuer: entry[1] || '', date: entry.find(line => /\b(?:19|20)\d{2}\b/.test(line)) || '' }));
+  const skills = (sections.skills || []).flatMap(line => line.split(/[,;|•]/)).map(stripBullet).filter(Boolean);
+  const achievements = (sections.achievements || []).map(stripBullet).filter(Boolean);
+  const summary = summaryLines.join(' ').trim();
+  return {
+    ...base,
+    fullName: nameCandidate || base.fullName,
+    email,
+    phone,
+    location: locationCandidate || base.location,
+    linkedin: urlFor('linkedin'),
+    github: urlFor('github'),
+    portfolio: urlFor('portfolio'),
+    summary: summary || base.summary,
+    education: parseEducation().length ? parseEducation() : base.education,
+    experience: parseExperience().length ? parseExperience() : base.experience,
+    projects: parseProjects().length ? parseProjects() : base.projects,
+    skills: skills.length ? [...new Set(skills)] : base.skills,
+    certifications: parseCerts().length ? parseCerts() : base.certifications,
+    achievements: achievements.length ? achievements : base.achievements,
+  };
+};
+
 export default function ResumeBuilderPage() {
   const router = useRouter();
   const pathname = usePathname();
@@ -1634,6 +1732,27 @@ export default function ResumeBuilderPage() {
     } catch {
       setResume(defaultResume);
       setShowTemplateChooser(true);
+    }
+  }, []);
+
+  // One-time import from ATS Checker. Populates the working form without
+  // replacing any saved resume version automatically.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('velora_ats_improved_resume');
+      if (!raw) return;
+      const payload = JSON.parse(raw) as { text?: string; resumeText?: string; fileName?: string };
+      const improvedText = String(payload.text || payload.resumeText || '').trim();
+      if (!improvedText) return;
+      setResume(current => parseATSImprovedResume(improvedText, current));
+      setActiveVersionId('');
+      window.localStorage.removeItem('veloraActiveResumeVersion');
+      setActiveSection('Personal');
+      setShowPreview(false);
+      setAutosaveLabel('Imported AI-improved resume. This is a new unsaved working copy. Review and save it as a new version.');
+      window.localStorage.removeItem('velora_ats_improved_resume');
+    } catch (error) {
+      console.error('Could not import ATS-improved resume:', error);
     }
   }, []);
 
